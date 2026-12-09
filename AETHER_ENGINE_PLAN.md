@@ -287,3 +287,13 @@ The skin-group repack changes the submission pattern from one draw call per elig
 4. Test adaptive visibility in empty, normal, and crowded scenes; verify camera/local-player preservation and no rapid range oscillation.
 5. Compare baseline and Aether using identical world, camera, settings, and render distance on the actual Lenovo Yoga 11e Chromebook. Record average FPS, 1% lows, p95 frame time, chunk-upload CPU time, and memory.
 6. Only after those results should chunk scheduling and worker-thread preparation be tuned.
+
+
+## Compatibility hardening update (2026-12-09)
+
+- The latest CI failure was traced to a mismatch between the packed player vertex bytes and the declared Minecraft vertex format. The required one-byte normal padding is restored; the latest CI run for that correction passed.
+- Player base-model replacement is now fail-safe: the diagnostic custom pass no longer suppresses vanilla base-model commands. The custom pass runs as a mirror while vanilla remains authoritative. A previous frame's successful draw cannot guarantee that the current frame's upload or render pass will succeed, so using it to suppress vanilla could make players disappear during transient GPU failures.
+- The `/aether replace` command now reports that vanilla remains authoritative. A true replacement requires a same-frame handoff with a guaranteed fallback, which the current AFTER_ENTITIES architecture does not provide.
+- Capability initialization is attempted once on the render thread. If context detection fails, Aether keeps vanilla rendering active and avoids retrying and logging the same failure every frame.
+
+These changes improve failure behavior but do not make compatibility or stability 100%. Remaining work includes a same-frame atomic replacement design, resource reload/world lifecycle handling, armor/cape/held-item/name-tag and modded-layer verification, shader-pack compatibility, and in-world testing on the target Chromebook. Do not mark these categories complete until those items are implemented and verified.
