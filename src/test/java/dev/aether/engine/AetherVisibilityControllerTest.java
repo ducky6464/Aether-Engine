@@ -13,6 +13,17 @@ class AetherVisibilityControllerTest {
     }
 
     @Test
+    void healthyPressureKeepsVanillaVisibilityRange() {
+        AetherVisibilityController controller = new AetherVisibilityController();
+        controller.setEnabled(true);
+        controller.beginFrame(60);
+        assertEquals(0, controller.level());
+        assertFalse(controller.shouldCull(false, 500.0 * 500.0));
+        assertFalse(controller.shouldCull(true, 500.0 * 500.0));
+        assertEquals(2, controller.candidatesThisFrame());
+    }
+
+    @Test
     void preservesLongerRangeForPlayersThanOtherEntities() {
         AetherVisibilityController controller = new AetherVisibilityController();
         controller.setEnabled(true);
