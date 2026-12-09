@@ -8,8 +8,9 @@ package dev.aether.engine;
 public final class AetherVisibilityController {
     private static final int ESCALATE_HOLD_FRAMES = 5;
     private static final int RELAX_HOLD_FRAMES = 20;
-    private static final double[] PLAYER_DISTANCE = {96.0, 80.0, 64.0, 48.0};
-    private static final double[] ENTITY_DISTANCE = {64.0, 48.0, 32.0, 24.0};
+    // Level zero preserves vanilla's configured visibility distance.
+    private static final double[] PLAYER_DISTANCE = {Double.POSITIVE_INFINITY, 80.0, 64.0, 48.0};
+    private static final double[] ENTITY_DISTANCE = {Double.POSITIVE_INFINITY, 48.0, 32.0, 24.0};
 
     private boolean enabled;
     private int level;
@@ -86,9 +87,11 @@ public final class AetherVisibilityController {
     public double entityDistance() { return ENTITY_DISTANCE[level]; }
 
     public String report() {
+        String playerRange = level == 0 ? "vanilla" : String.format(java.util.Locale.ROOT, "%.0f", playerDistance());
+        String entityRange = level == 0 ? "vanilla" : String.format(java.util.Locale.ROOT, "%.0f", entityDistance());
         return String.format(java.util.Locale.ROOT,
-                "Aether visibility | enabled=%s | level=%d/3 | FPS=%d | playerRange=%.0f | entityRange=%.0f | candidates=%d | culled=%d | previousCandidates=%d | previousCulled=%d",
-                enabled, level, currentFps, playerDistance(), entityDistance(),
+                "Aether visibility | enabled=%s | level=%d/3 | FPS=%d | playerRange=%s | entityRange=%s | candidates=%d | culled=%d | previousCandidates=%d | previousCulled=%d",
+                enabled, level, currentFps, playerRange, entityRange,
                 candidates, culled, previousCandidates, previousCulled);
     }
 }
