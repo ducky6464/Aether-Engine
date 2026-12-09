@@ -55,13 +55,13 @@ public final class AetherEngineClient implements ClientModInitializer {
                     .then(ClientCommandManager.literal("on").executes(context -> {
                         AetherPlayerWorldRenderer.setReplacementEnabled(true);
                         context.getSource().sendFeedback(Text.literal(
-                                "Aether replacement is arming. Vanilla stays active until a custom frame succeeds."));
+                                "Aether diagnostic mirror enabled. Vanilla remains authoritative until a safe same-frame replacement handoff exists."));
                         return 1;
                     }))
                     .then(ClientCommandManager.literal("off").executes(context -> {
                         AetherPlayerWorldRenderer.setReplacementEnabled(false);
                         context.getSource().sendFeedback(Text.literal(
-                                "Aether replacement disabled. Vanilla base-model rendering restored."));
+                                "Aether custom mirror/replacement disabled. Vanilla rendering remains authoritative."));
                         return 1;
                     })));
             root.then(ClientCommandManager.literal("visibility")
