@@ -6,6 +6,14 @@ Aether is a standalone Fabric client mod for Minecraft 1.21.11 / Java 21.
 
 The replacement path captures the posed player base model at the same point vanilla submits it. This allows the custom base-model path to handle ordinary standing, baby-scaled, sneaking, swimming, gliding, sleeping, upside-down, and flying-rotation poses. Hurt/shaking, invisible, spectator, outline, and extra-ear states stay on vanilla. Armor, capes, held items, name tags, fire overlays, and other feature layers remain vanilla.
 
+## Adaptive chunk upload pacing checks
+
+- Chunk pacing is OFF by default. Run `/aether chunks adaptive on` to enable it.
+- The scheduler always allows the first chunk upload drain each frame. When FPS is below 50 and the current frame has already used its upload budget, it may defer up to two extra drains in a row; the next extra drain is allowed to prevent starvation.
+- Terrain mesh generation and world simulation are not changed. The trade-off is that some chunk uploads can appear later, so watch for terrain pop-in while moving quickly.
+- Use `/aether chunks adaptive stats` to inspect deferred counts. Run `/aether chunks adaptive off` to restore vanilla upload pacing.
+- Compare the same travel route and camera direction with the feature off and on. Keep it off if chunk appearance becomes noticeably delayed or the profiler does not show a benefit.
+
 ## Adaptive visibility checks
 
 - Visibility is OFF by default. Vanilla frustum culling and normal entity visibility remain unchanged until `/aether visibility on` is used.
