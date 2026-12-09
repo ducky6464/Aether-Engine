@@ -43,6 +43,11 @@ public final class AetherPlayerWorldRenderer {
         WorldRenderEvents.AFTER_ENTITIES.register(context -> drawAfterEntities());
     }
 
+    /** Player snapshot collection is disabled during ordinary vanilla gameplay. */
+    public static boolean shouldCapturePlayerSnapshots() {
+        return mirrorEnabled || replacementRequested;
+    }
+
     public static void setMirrorEnabled(boolean enabled) {
         mirrorEnabled = enabled;
         if (!replacementRequested) {
@@ -55,8 +60,8 @@ public final class AetherPlayerWorldRenderer {
         replacementReady = false;
         mirrorEnabled = enabled;
         lastStatus = enabled
-                ? "arming replacement; vanilla remains active until a successful custom frame"
-                : "replacement disabled; vanilla base models restored";
+                ? "diagnostic mirror enabled; vanilla remains authoritative until same-frame atomic handoff is implemented"
+                : "custom mirror/replacement disabled; vanilla rendering remains authoritative";
     }
 
     public static boolean isMirrorEnabled() { return mirrorEnabled; }
@@ -75,7 +80,7 @@ public final class AetherPlayerWorldRenderer {
      */
     public static boolean captureAndShouldSuppressVanilla(
             PlayerEntityRenderState state, PlayerEntityModel model, MatrixStack matrices) {
-        if (state == null || model == null || matrices == null) return false;
+        if (!shouldCapturePlayerSnapshots() || state == null || model == null || matrices == null) return false;
         AetherPlayerRenderQueue snapshots = AetherEngine.playerRenderQueue();
         int index = snapshots.size() - 1;
         if (index < 0 || snapshots.playerId(index) != state.id) return false;
@@ -87,12 +92,18 @@ public final class AetherPlayerWorldRenderer {
             return false;
         }
         if (AetherPlayerTextureBinder.resolve(snapshots.skin(index)) == null) return false;
-        vanillaBaseModelsSuppressed++;
-        return true;
+
+        // The custom pass is submitted at AFTER_ENTITIES, after vanilla's
+        // ordered command queue has already been assembled. A previous frame's
+        // success cannot guarantee that this frame's GPU upload/pass will
+        // succeed. Suppressing vanilla here can therefore produce a missing
+        // player for one or more frames on transient driver/resource failures.
+        // Keep vanilla authoritative until a same-frame atomic handoff exists.
+        return false;
     }
 
     private static void drawAfterEntities() {
-        if (!mirrorEnabled && !replacementRequested) return;
+        if (!shouldCapturePlayerSnapshots()) return;
         if (!RenderSystem.isOnRenderThread()) {
             replacementReady = false;
             skippedFrames++;
@@ -152,7 +163,7 @@ public final class AetherPlayerWorldRenderer {
                 submittedPackets += submitted;
                 replacementReady = replacementRequested;
                 lastStatus = replacementRequested
-                        ? "replacement pass succeeded; eligible base models use Aether, unsupported states stay vanilla"
+                        ? "diagnostic mirror pass succeeded; vanilla remains authoritative for compatibility"
                         : "submitted " + submitted + " player base-model ranges; vanilla still active";
             } else {
                 replacementReady = false;

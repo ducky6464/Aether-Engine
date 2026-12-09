@@ -4,7 +4,6 @@ import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.util.math.MatrixStack;
-import dev.aether.engine.AetherEngineClient;
 
 /**
  * Public entry point for Aether's Minecraft-specialized rendering API.
@@ -14,6 +13,7 @@ import dev.aether.engine.AetherEngineClient;
 public final class AetherEngine {
     private static volatile AetherBackend backend;
     private static volatile boolean initialized;
+    private static volatile boolean initializationAttempted;
     private static volatile String initializationError = "";
     private static final AetherInstanceBatch INSTANCE_BATCH = new AetherInstanceBatch();
     private static final AetherPlayerRenderQueue PLAYER_RENDER_QUEUE = new AetherPlayerRenderQueue();
@@ -43,15 +43,17 @@ public final class AetherEngine {
         // Never expose a previous frame's ring slot after it may be recycled.
         lastUploadedInstanceBuffer = null;
         lastUploadedPlayerGeometryBuffer = null;
-        if (!initialized) initialize();
+        if (!initialized && !initializationAttempted) initialize();
         AetherBackend active = backend;
         if (active != null) active.beginFrame();
     }
 
     public static void endFrame() {
-        // Always keep CPU diagnostics current, but do not upload player meshes unless
-        // the explicit visual mirror test requests a GPU draw this frame.
-        buildPlayerGeometryDrawPlan();
+        // Player grouping and draw-plan generation are only useful to the opt-in
+        // mirror/replacement path. Do not spend CPU time on them in normal play.
+        if (AetherPlayerWorldRenderer.shouldCapturePlayerSnapshots()) {
+            buildPlayerGeometryDrawPlan();
+        }
         if (INSTANCE_BATCH.instanceCount() > 0) {
             lastUploadedInstanceBuffer = INSTANCE_BUFFER_POOL.upload(INSTANCE_BATCH);
         }
@@ -84,6 +86,8 @@ public final class AetherEngine {
     private static void buildPlayerGeometryDrawPlan() {
         if (playerGeometryPrepared) return;
         PLAYER_RENDER_QUEUE.buildSkinGroups();
+        // Repack equal-skin player geometry so each compatible group is one contiguous draw.
+        PLAYER_GEOMETRY_ARENA.reorderForDraw(PLAYER_RENDER_QUEUE.batchPlan(), PLAYER_RENDER_QUEUE.size());
         PLAYER_GEOMETRY_DRAW_PLAN.build(
                 PLAYER_RENDER_QUEUE.batchPlan(),
                 PLAYER_GEOMETRY_ARENA.offsets(),
@@ -94,9 +98,9 @@ public final class AetherEngine {
     }
 
     /**
-     * Uploads this frame's captured geometry only when a caller explicitly requests
-     * a custom draw (currently the opt-in mirror test). Normal vanilla gameplay
-     * still collects CPU diagnostics but does not pay the GPU upload cost.
+     * Uploads this frame's captured geometry only when the opt-in player path
+     * requests a custom draw. Normal vanilla gameplay does not build or upload
+     * custom player geometry.
      */
     public static GpuBuffer preparePlayerGeometryForDraw() {
         AetherRenderThread.assertCurrent();
@@ -113,7 +117,11 @@ public final class AetherEngine {
     }
 
     public static void initialize() {
-        if (initialized || !RenderSystem.isOnRenderThread()) return;
+        if (initialized || initializationAttempted || !RenderSystem.isOnRenderThread()) return;
+        // Capability detection is a one-time startup operation. If the active
+        // context cannot be queried, keep the vanilla backend and avoid
+        // retrying/logging on every frame.
+        initializationAttempted = true;
         try {
             AetherCapabilities capabilities = AetherCapabilities.detect();
             backend = new VanillaBackend(capabilities);

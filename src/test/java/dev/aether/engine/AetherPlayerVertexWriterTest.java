@@ -29,4 +29,11 @@ class AetherPlayerVertexWriterTest {
         assertFalse(AetherPlayerVertexWriter.write(source,9,ByteBuffer.allocate(28)));
         assertFalse(AetherPlayerVertexWriter.write(source,source.length,ByteBuffer.allocate(27)));
     }
+    @Test void declaredVertexFormatMatchesPackedByteLayout(){
+        assertEquals(28,AetherPlayerVertexLayout.FORMAT.getVertexSize());
+        assertEquals(0,AetherPlayerVertexLayout.FORMAT.getOffset(com.mojang.blaze3d.vertex.VertexFormatElement.POSITION));
+        assertEquals(12,AetherPlayerVertexLayout.FORMAT.getOffset(com.mojang.blaze3d.vertex.VertexFormatElement.UV0));
+        assertEquals(20,AetherPlayerVertexLayout.FORMAT.getOffset(com.mojang.blaze3d.vertex.VertexFormatElement.NORMAL));
+        assertEquals(24,AetherPlayerVertexLayout.FORMAT.getOffset(com.mojang.blaze3d.vertex.VertexFormatElement.UV2));
+    }
 }
