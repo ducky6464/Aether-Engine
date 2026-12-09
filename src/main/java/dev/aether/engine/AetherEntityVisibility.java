@@ -26,7 +26,8 @@ public final class AetherEntityVisibility {
     public static boolean shouldCull(Entity entity, double cameraX, double cameraY, double cameraZ) {
         if (entity == null || !CONTROLLER.isEnabled()) return false;
         MinecraftClient client = MinecraftClient.getInstance();
-        if (entity == client.player || entity == client.getCameraEntity()) return false;
+        if (entity == client.player || entity == client.getCameraEntity()
+                || entity == client.targetedEntity || client.hasOutline(entity)) return false;
 
         double dx = entity.getX() - cameraX;
         double dy = entity.getY() - cameraY;
