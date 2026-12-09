@@ -25,6 +25,8 @@ A standalone experimental Fabric client mod for Minecraft 1.21.11.
 - `/aether profile stop` - stop sampling.
 - `/aether chunks` - report the vanilla chunk builder's scheduled tasks, pending uploads, free buffers, completed chunks, and debug summary.
 - `/aether chunks profile start|report|stop` - optionally measure CPU time spent draining the vanilla chunk-upload queue; this is not GPU completion time.
+- `/aether chunks adaptive on|off` - optionally pace repeated chunk upload drains when a frame is already over budget. First upload is always allowed; terrain generation is unchanged.
+- `/aether chunks adaptive stats` - show deferred upload counts and scheduler state.
 - `/aether visibility on|off` - enable or disable adaptive distance culling for remote entities (OFF by default).
 - `/aether visibility stats` - show current visibility level, ranges, and culling counters.
 - `/aether stats`
