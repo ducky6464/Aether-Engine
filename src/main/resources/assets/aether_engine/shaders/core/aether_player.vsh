@@ -1,4 +1,4 @@
-#version 330
+#version 140
 
 in vec3 Position;
 in vec2 UV0;
