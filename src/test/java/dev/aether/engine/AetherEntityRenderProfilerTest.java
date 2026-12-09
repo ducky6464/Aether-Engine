@@ -13,6 +13,7 @@ class AetherEntityRenderProfilerTest {
 
     @Test
     void reportsNoSamplesWhenStopped() {
+        AetherEntityRenderProfiler.start();
         AetherEntityRenderProfiler.stop();
         assertTrue(AetherEntityRenderProfiler.report().contains("no samples"));
     }
