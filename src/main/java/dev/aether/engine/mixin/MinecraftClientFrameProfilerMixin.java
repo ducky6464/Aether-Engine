@@ -1,6 +1,7 @@
 package dev.aether.engine.mixin;
 
 import dev.aether.engine.AetherFrameProfiler;
+import dev.aether.engine.AetherChunkUploadScheduler;
 import net.minecraft.client.MinecraftClient;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
