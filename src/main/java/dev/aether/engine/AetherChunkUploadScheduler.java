@@ -30,6 +30,10 @@ public final class AetherChunkUploadScheduler {
     }
 
     public static void beginFrame(int fps) {
+        if (!enabled) {
+            frameStartNanos = 0L;
+            return;
+        }
         lastFrameUploadCalls = uploadCallsThisFrame;
         lastFrameDeferred = deferredThisFrame;
         uploadCallsThisFrame = 0;
