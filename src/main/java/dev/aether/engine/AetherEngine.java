@@ -13,6 +13,7 @@ import net.minecraft.client.util.math.MatrixStack;
 public final class AetherEngine {
     private static volatile AetherBackend backend;
     private static volatile boolean initialized;
+    private static volatile boolean initializationAttempted;
     private static volatile String initializationError = "";
     private static final AetherInstanceBatch INSTANCE_BATCH = new AetherInstanceBatch();
     private static final AetherPlayerRenderQueue PLAYER_RENDER_QUEUE = new AetherPlayerRenderQueue();
@@ -42,7 +43,7 @@ public final class AetherEngine {
         // Never expose a previous frame's ring slot after it may be recycled.
         lastUploadedInstanceBuffer = null;
         lastUploadedPlayerGeometryBuffer = null;
-        if (!initialized) initialize();
+        if (!initialized && !initializationAttempted) initialize();
         AetherBackend active = backend;
         if (active != null) active.beginFrame();
     }
@@ -116,7 +117,11 @@ public final class AetherEngine {
     }
 
     public static void initialize() {
-        if (initialized || !RenderSystem.isOnRenderThread()) return;
+        if (initialized || initializationAttempted || !RenderSystem.isOnRenderThread()) return;
+        // Capability detection is a one-time startup operation. If the active
+        // context cannot be queried, keep the vanilla backend and avoid
+        // retrying/logging on every frame.
+        initializationAttempted = true;
         try {
             AetherCapabilities capabilities = AetherCapabilities.detect();
             backend = new VanillaBackend(capabilities);
