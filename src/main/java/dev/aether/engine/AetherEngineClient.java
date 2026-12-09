@@ -141,8 +141,16 @@ public final class AetherEngineClient implements ClientModInitializer {
                                 + " | replaceReady=" + AetherPlayerWorldRenderer.isReplacementReady()
                                 + " | suppressed=" + AetherPlayerWorldRenderer.vanillaBaseModelsSuppressed()
                                 + " | captured=" + AetherEngine.playerRenderQueue().size()
+                                + " | candidates=" + AetherEngine.playerRenderQueue().customBaseModelCandidates()
+                                + " | vanillaFallbacks=" + AetherEngine.playerRenderQueue().vanillaFallbackCandidates()
                                 + " | geometry=" + AetherEngine.playerGeometryArena().capturedPlayers()
-                                + " | packets=" + AetherEngine.playerGeometryDrawPlan().packetCount()
+                                + " | arenaOverflow=" + AetherEngine.playerGeometryArena().overflowCount()
+                                + " | drawCalls=" + AetherEngine.playerGeometryDrawPlan().packetCount()
+                                + " | gpuRetainedBytes=" + AetherEngine.playerGeometryBufferPool().retainedBytes()
+                                + " | gpuUploadedBytes=" + AetherEngine.playerGeometryBufferPool().uploadedBytes()
+                                + " | uploadSkippedBusy=" + AetherEngine.playerGeometryBufferPool().skippedBusyUploads()
+                                + " | uploadFailures=" + AetherEngine.playerGeometryBufferPool().failedUploads()
+                                + " | fenceErrors=" + AetherEngine.playerGeometryBufferPool().fenceErrors()
                                 + " | status=" + AetherPlayerWorldRenderer.lastStatus()));
                 return 1;
             }));
