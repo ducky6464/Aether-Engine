@@ -112,10 +112,25 @@ public final class AetherEngineClient implements ClientModInitializer {
                         chunkBuilder.getFreeBufferCount(),
                         renderer.getCompletedChunkCount(),
                         renderer.getChunkCount(),
-                        chunkBuilder.getDebugString());
+                        chunkBuilder.getDebugString()) + " | " + AetherChunkUploadScheduler.report();
                 context.getSource().sendFeedback(Text.literal(report));
                 return 1;
             });
+            chunks.then(ClientCommandManager.literal("adaptive")
+                    .then(ClientCommandManager.literal("on").executes(context -> {
+                        AetherChunkUploadScheduler.setEnabled(true);
+                        context.getSource().sendFeedback(Text.literal("Adaptive chunk upload pacing enabled. It may delay extra chunk uploads during overloaded frames; terrain generation is unchanged."));
+                        return 1;
+                    }))
+                    .then(ClientCommandManager.literal("off").executes(context -> {
+                        AetherChunkUploadScheduler.setEnabled(false);
+                        context.getSource().sendFeedback(Text.literal("Adaptive chunk upload pacing disabled. Vanilla upload timing is restored."));
+                        return 1;
+                    }))
+                    .then(ClientCommandManager.literal("stats").executes(context -> {
+                        context.getSource().sendFeedback(Text.literal(AetherChunkUploadScheduler.report()));
+                        return 1;
+                    })));
             chunks.then(ClientCommandManager.literal("profile")
                     .then(ClientCommandManager.literal("start").executes(context -> {
                         AetherChunkUploadProfiler.start();
