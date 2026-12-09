@@ -79,6 +79,22 @@ public final class AetherEngineClient implements ClientModInitializer {
                         context.getSource().sendFeedback(Text.literal(AetherEntityVisibility.report()));
                         return 1;
                     })));
+            root.then(ClientCommandManager.literal("entities")
+                    .then(ClientCommandManager.literal("profile")
+                            .then(ClientCommandManager.literal("start").executes(context -> {
+                                AetherEntityRenderProfiler.start();
+                                context.getSource().sendFeedback(Text.literal("Aether entity CPU profiler started. Collect at least 30 seconds in a repeatable scene."));
+                                return 1;
+                            }))
+                            .then(ClientCommandManager.literal("stop").executes(context -> {
+                                AetherEntityRenderProfiler.stop();
+                                context.getSource().sendFeedback(Text.literal("Aether entity CPU profiler stopped."));
+                                return 1;
+                            }))
+                            .then(ClientCommandManager.literal("report").executes(context -> {
+                                context.getSource().sendFeedback(Text.literal(AetherEntityRenderProfiler.report()));
+                                return 1;
+                            }))));
             root.then(ClientCommandManager.literal("profile")
                     .then(ClientCommandManager.literal("start").executes(context -> {
                         AetherFrameProfiler.start();
