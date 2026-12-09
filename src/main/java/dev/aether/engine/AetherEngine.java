@@ -85,6 +85,8 @@ public final class AetherEngine {
     private static void buildPlayerGeometryDrawPlan() {
         if (playerGeometryPrepared) return;
         PLAYER_RENDER_QUEUE.buildSkinGroups();
+        // Repack equal-skin player geometry so each compatible group is one contiguous draw.
+        PLAYER_GEOMETRY_ARENA.reorderForDraw(PLAYER_RENDER_QUEUE.batchPlan(), PLAYER_RENDER_QUEUE.size());
         PLAYER_GEOMETRY_DRAW_PLAN.build(
                 PLAYER_RENDER_QUEUE.batchPlan(),
                 PLAYER_GEOMETRY_ARENA.offsets(),
@@ -95,9 +97,9 @@ public final class AetherEngine {
     }
 
     /**
-     * Uploads this frame's captured geometry only when a caller explicitly requests
-     * a custom draw (currently the opt-in mirror test). Normal vanilla gameplay
-     * does not build or upload custom player geometry.
+     * Uploads this frame's captured geometry only when the opt-in player path
+     * requests a custom draw. Normal vanilla gameplay does not build or upload
+     * custom player geometry.
      */
     public static GpuBuffer preparePlayerGeometryForDraw() {
         AetherRenderThread.assertCurrent();
