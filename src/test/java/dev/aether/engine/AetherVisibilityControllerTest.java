@@ -42,11 +42,12 @@ class AetherVisibilityControllerTest {
     void reportsCandidateAndCullCountsForPreviousFrame() {
         AetherVisibilityController controller = new AetherVisibilityController();
         controller.setEnabled(true);
+        for (int i = 0; i < 5; i++) controller.beginFrame(25);
         controller.shouldCull(false, 100.0 * 100.0);
         controller.shouldCull(true, 10.0 * 10.0);
         assertEquals(2, controller.candidatesThisFrame());
         assertEquals(1, controller.culledThisFrame());
-        controller.beginFrame(60);
+        controller.beginFrame(25);
         assertEquals(2, controller.previousCandidates());
         assertEquals(1, controller.previousCulled());
         assertEquals(0, controller.candidatesThisFrame());
