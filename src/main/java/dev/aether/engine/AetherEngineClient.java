@@ -23,7 +23,10 @@ public final class AetherEngineClient implements ClientModInitializer {
             LOGGER.warn("Aether pipeline registration failed; custom rendering will remain unavailable.", exception);
         }
 
-        WorldRenderEvents.BEFORE_ENTITIES.register(context -> AetherEngine.beginFrame());
+        WorldRenderEvents.BEFORE_ENTITIES.register(context -> {
+            AetherEntityVisibility.beginFrame(MinecraftClient.getInstance().getCurrentFps());
+            AetherEngine.beginFrame();
+        });
         WorldRenderEvents.AFTER_ENTITIES.register(context -> AetherEngine.endFrame());
         AetherPlayerWorldRenderer.register();
 
@@ -59,6 +62,21 @@ public final class AetherEngineClient implements ClientModInitializer {
                         AetherPlayerWorldRenderer.setReplacementEnabled(false);
                         context.getSource().sendFeedback(Text.literal(
                                 "Aether replacement disabled. Vanilla base-model rendering restored."));
+                        return 1;
+                    })));
+            root.then(ClientCommandManager.literal("visibility")
+                    .then(ClientCommandManager.literal("on").executes(context -> {
+                        AetherEntityVisibility.setEnabled(true);
+                        context.getSource().sendFeedback(Text.literal("Aether adaptive visibility enabled. It preserves the local player and camera entity; remote entities may be hidden at distance."));
+                        return 1;
+                    }))
+                    .then(ClientCommandManager.literal("off").executes(context -> {
+                        AetherEntityVisibility.setEnabled(false);
+                        context.getSource().sendFeedback(Text.literal("Aether adaptive visibility disabled. Vanilla entity distance visibility is restored."));
+                        return 1;
+                    }))
+                    .then(ClientCommandManager.literal("stats").executes(context -> {
+                        context.getSource().sendFeedback(Text.literal(AetherEntityVisibility.report()));
                         return 1;
                     })));
             root.then(ClientCommandManager.literal("profile")
@@ -117,7 +135,8 @@ public final class AetherEngineClient implements ClientModInitializer {
             root.then(chunks);
             root.then(ClientCommandManager.literal("stats").executes(context -> {
                 context.getSource().sendFeedback(Text.literal(
-                        "Aether | mirror=" + AetherPlayerWorldRenderer.isMirrorEnabled()
+                        "Aether | " + AetherEntityVisibility.report()
+                                + " | mirror=" + AetherPlayerWorldRenderer.isMirrorEnabled()
                                 + " | replaceRequested=" + AetherPlayerWorldRenderer.isReplacementRequested()
                                 + " | replaceReady=" + AetherPlayerWorldRenderer.isReplacementReady()
                                 + " | suppressed=" + AetherPlayerWorldRenderer.vanillaBaseModelsSuppressed()
