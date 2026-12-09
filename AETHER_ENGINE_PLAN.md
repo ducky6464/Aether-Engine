@@ -240,3 +240,48 @@ Proposed modules:
 - Added /rendercore aether mirror on|off as an explicit visual test switch. It is OFF by default and deliberately leaves vanilla player drawing enabled; it redraws captured base models only to validate the custom shader/texture/depth path. It is not the final replacement renderer and should not be treated as an FPS mode.
 - Added mirror-pass status and success/skip/failure counters to /rendercore stats.
 - Production vanilla/custom handoff, full visual compatibility, shader-reload validation, and target-Chromebook performance testing remain outstanding.
+
+
+---
+
+## Verified standalone RetroGPU X status (2026-12-08)
+
+This section supersedes older progress notes above where they conflict with the current standalone `Aether-Engine` repository. The old LowSpec RenderCore package names and historical milestones are not a description of the current standalone branch.
+
+### Implemented on `retrogpu-x`
+
+- Standalone Fabric 1.21.11 / Java 21 project, independent of LowSpec RenderCore.
+- Vanilla backend fallback, runtime OpenGL capability detection, render-thread ownership checks, and bounded GPU buffer rings.
+- Opt-in CPU frame profiler and chunk-upload CPU profiler. Neither claims to measure full GPU execution time.
+- Opt-in adaptive entity visibility hook after vanilla frustum culling. It preserves the local player and active camera entity, gives remote players a longer range than other entities, uses FPS/candidate-pressure levels with hysteresis, and is OFF by default. It does not change simulation or server state.
+- Player render-state snapshots and conservative base-model eligibility routing.
+- Posed base-player geometry capture at vanilla's base-model submission point.
+- Fixed-capacity CPU geometry arenas and a reusable staging arena. Geometry is repacked by skin into contiguous vertex ranges before upload.
+- One custom draw call per compatible skin group, rather than one draw call per player. Unsupported player states and non-base feature layers continue through vanilla.
+- A three-slot fenced GPU geometry ring with non-blocking slot acquisition and counters for upload bytes, skipped busy slots, failures, and fence errors.
+- Custom player shaders changed to GLSL 1.40 to target OpenGL 3.1-class contexts. Driver shader compilation and actual visual correctness still require a real-world test.
+- Automated tests for geometry reordering, contiguous skin-group draw plans, adaptive visibility thresholds/hysteresis, player routing, and vertex packing.
+
+### Not implemented yet
+
+- Custom GPU rendering for non-player entity types.
+- A strict priority-based visible-entity budget with camera-angle weighting.
+- Chunk mesh/build scheduling or upload throttling. Current chunk code measures vanilla upload CPU time only; it does not alter chunk scheduling.
+- Parallel preparation. ModelPart capture depends on the live posed model and MatrixStack on the render thread. Worker preparation should be added only for immutable snapshots after measurements show it will help this two-core CPU.
+- A complete automatic scheduler that selects vanilla, hybrid, and custom paths from measured workload.
+- Full armor/cape/held-item/name-tag replacement. Those feature layers intentionally remain vanilla.
+- Resource reload, shader-pack, modded renderer, disconnect/reconnect, and long-session compatibility verification.
+- Target Chromebook visual testing and repeatable FPS/frame-time comparisons.
+
+### Performance truth
+
+The skin-group repack changes the submission pattern from one draw call per eligible player to one draw call per compatible skin group. That is a real reduction in draw-call count for scenes where multiple players share a skin, but its effect on total FPS is not yet measured. The extra staging array consumes additional bounded CPU memory. The adaptive visibility feature can reduce remote entity work only when manually enabled, at the cost of hiding distant entities. No FPS target or multiplier is guaranteed.
+
+### Required verification before calling the mod complete
+
+1. CI must pass for the latest branch head.
+2. Install the resulting JAR on Minecraft 1.21.11 and verify startup, world join, disconnect/reconnect, and resource reload.
+3. Test player replacement with several skins and poses; verify armor, capes, held items, name tags, outlines, hurt effects, and modded layers remain correct through vanilla fallback.
+4. Test adaptive visibility in empty, normal, and crowded scenes; verify camera/local-player preservation and no rapid range oscillation.
+5. Compare baseline and Aether using identical world, camera, settings, and render distance on the actual Lenovo Yoga 11e Chromebook. Record average FPS, 1% lows, p95 frame time, chunk-upload CPU time, and memory.
+6. Only after those results should chunk scheduling and worker-thread preparation be tuned.
