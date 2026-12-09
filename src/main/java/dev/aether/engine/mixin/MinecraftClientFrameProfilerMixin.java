@@ -12,6 +12,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class MinecraftClientFrameProfilerMixin {
     @Inject(method = "render(Z)V", at = @At("HEAD"))
     private void retrogpu$beginFrameProfile(boolean tick, CallbackInfo ci) {
+        AetherChunkUploadScheduler.beginFrame(MinecraftClient.getInstance().getCurrentFps());
         AetherFrameProfiler.beginFrame();
     }
 
