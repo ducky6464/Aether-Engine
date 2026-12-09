@@ -5,6 +5,7 @@
   "client": [
     "PlayerEntityRendererMixin",
     "EntityVisibilityMixin",
+    "EntityRenderManagerProfilerMixin",
     "MinecraftClientFrameProfilerMixin",
     "ChunkBuilderUploadProfilerMixin",
     "RenderPipelinesInvoker"
