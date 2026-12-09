@@ -11,7 +11,7 @@ public final class AetherChunkUploadScheduler {
     private static final long VERY_LOW_FPS_BUDGET_NANOS = 4_000_000L;
     private static final int MAX_CONSECUTIVE_DEFERS = 2;
 
-    private static boolean enabled;
+    private static volatile boolean enabled;
     private static long frameStartNanos;
     private static int frameFps;
     private static int uploadCallsThisFrame;
@@ -39,14 +39,26 @@ public final class AetherChunkUploadScheduler {
     }
 
     /** Returns true only when the caller should cancel this upload drain. */
-    public static synchronized boolean shouldDeferUpload() {
-        uploadCallsThisFrame++;
-        if (!enabled || frameStartNanos == 0L || uploadCallsThisFrame <= 1) return false;
+    public static boolean shouldDeferUpload() {
+        if (!enabled) return false;
+        synchronized (AetherChunkUploadScheduler.class) {
+            long elapsed = frameStartNanos == 0L ? 0L : System.nanoTime() - frameStartNanos;
+            return evaluateUpload(elapsed);
+        }
+    }
 
-        long elapsed = System.nanoTime() - frameStartNanos;
+    static synchronized boolean shouldDeferUpload(long elapsedNanos) {
+        if (!enabled) return false;
+        return evaluateUpload(elapsedNanos);
+    }
+
+    private static boolean evaluateUpload(long elapsedNanos) {
+        uploadCallsThisFrame++;
+        if (frameStartNanos == 0L || uploadCallsThisFrame <= 1) return false;
+
         long budget = frameFps > 0 && frameFps < 30
                 ? VERY_LOW_FPS_BUDGET_NANOS : LOW_FPS_BUDGET_NANOS;
-        boolean overloaded = frameFps > 0 && frameFps < 50 && elapsed >= budget;
+        boolean overloaded = frameFps > 0 && frameFps < 50 && elapsedNanos >= budget;
         if (!overloaded) {
             consecutiveDefers = 0;
             return false;
