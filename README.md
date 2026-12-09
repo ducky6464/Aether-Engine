@@ -23,6 +23,7 @@ A standalone experimental Fabric client mod for Minecraft 1.21.11.
 - `/aether profile start` - record 300 rolling CPU-side frame-time samples.
 - `/aether profile report` - report average, p95, p99, maximum CPU render-call time, current FPS, estimated render rate from average CPU render-call time, counts of samples exceeding 16.67/20/33.33/50 ms, and Java heap use.
 - `/aether profile stop` - stop sampling.
+- `/aether entities profile start|report|stop` - measure CPU time for entity render-state extraction separately from render-command enqueue; this does not measure GPU execution.
 - `/aether chunks` - report the vanilla chunk builder's scheduled tasks, pending uploads, free buffers, completed chunks, and debug summary.
 - `/aether chunks profile start|report|stop` - optionally measure CPU time spent draining the vanilla chunk-upload queue; this is not GPU completion time.
 - `/aether chunks adaptive on|off` - optionally pace repeated chunk upload drains when a frame is already over budget. First upload is always allowed; terrain generation is unchanged.
