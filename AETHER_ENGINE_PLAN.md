@@ -252,7 +252,7 @@ This section supersedes older progress notes above where they conflict with the 
 
 - Standalone Fabric 1.21.11 / Java 21 project, independent of LowSpec RenderCore.
 - Vanilla backend fallback, runtime OpenGL capability detection, render-thread ownership checks, and bounded GPU buffer rings.
-- Opt-in CPU frame profiler and chunk-upload CPU profiler. Neither claims to measure full GPU execution time.
+- Opt-in CPU frame profiler, chunk-upload CPU profiler, and entity extraction/render-command enqueue profiler. These separate CPU scopes and do not claim to measure full GPU execution time.
 - Opt-in adaptive entity visibility hook after vanilla frustum culling. It preserves the local player, active camera, targeted entity, and outlined entities; gives remote players a longer range than other entities; uses FPS/candidate-pressure levels with hysteresis; and is OFF by default. It does not change simulation or server state.
 - Optional adaptive chunk-upload pacing. When enabled, it always allows the first upload drain in a frame and may defer additional drains after the frame budget is exceeded at low FPS. It forces service after at most two consecutive deferrals and is OFF by default. Terrain generation and simulation are unchanged.
 - Player render-state snapshots and conservative base-model eligibility routing.
@@ -268,6 +268,7 @@ This section supersedes older progress notes above where they conflict with the 
 - Custom GPU rendering for non-player entity types.
 - A strict priority-based visible-entity budget with camera-angle weighting.
 - Chunk mesh/build scheduling and upload-work optimization beyond the optional repeated-drain pacing gate. The current gate does not reduce the CPU cost of a single large upload call and may delay terrain appearance when enabled.
+- Custom non-player entity rendering. Entity extraction/enqueue CPU profiling is now available to identify whether that work is a worthwhile next target.
 - Parallel preparation. ModelPart capture depends on the live posed model and MatrixStack on the render thread. Worker preparation should be added only for immutable snapshots after measurements show it will help this two-core CPU.
 - A complete automatic scheduler that selects vanilla, hybrid, and custom paths from measured workload.
 - Full armor/cape/held-item/name-tag replacement. Those feature layers intentionally remain vanilla.
