@@ -92,8 +92,14 @@ public final class AetherPlayerWorldRenderer {
             return false;
         }
         if (AetherPlayerTextureBinder.resolve(snapshots.skin(index)) == null) return false;
-        vanillaBaseModelsSuppressed++;
-        return true;
+
+        // The custom pass is submitted at AFTER_ENTITIES, after vanilla's
+        // ordered command queue has already been assembled. A previous frame's
+        // success cannot guarantee that this frame's GPU upload/pass will
+        // succeed. Suppressing vanilla here can therefore produce a missing
+        // player for one or more frames on transient driver/resource failures.
+        // Keep vanilla authoritative until a same-frame atomic handoff exists.
+        return false;
     }
 
     private static void drawAfterEntities() {
