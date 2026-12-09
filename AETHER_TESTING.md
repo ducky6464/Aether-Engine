@@ -55,6 +55,15 @@ The tests cover player-state routing, compact CPU-to-GPU vertex packing, allocat
 - No performance gains are claimed. Measure only after visual correctness is confirmed.
 
 
+## Entity extraction and enqueue profiling
+
+1. Run `/aether entities profile start`.
+2. Reproduce the same entity-heavy scene for at least 30 seconds.
+3. Run `/aether entities profile report` and save the output.
+4. Run `/aether entities profile stop`.
+
+The report separates CPU time spent creating/updating entity render states from CPU time spent enqueueing entity render commands. It also reports extraction call counts and player extraction counts. These are CPU-side timings only; they do not measure GPU execution or final draw completion.
+
 ## CPU frame profiling (RetroGPU work)
 
 1. Use the same world, location, camera direction, render distance, and graphics settings for every comparison.
