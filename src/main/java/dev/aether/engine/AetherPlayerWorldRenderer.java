@@ -60,8 +60,8 @@ public final class AetherPlayerWorldRenderer {
         replacementReady = false;
         mirrorEnabled = enabled;
         lastStatus = enabled
-                ? "arming replacement; vanilla remains active until a successful custom frame"
-                : "replacement disabled; vanilla base models restored";
+                ? "diagnostic mirror enabled; vanilla remains authoritative until same-frame atomic handoff is implemented"
+                : "custom mirror/replacement disabled; vanilla rendering remains authoritative";
     }
 
     public static boolean isMirrorEnabled() { return mirrorEnabled; }
@@ -163,7 +163,7 @@ public final class AetherPlayerWorldRenderer {
                 submittedPackets += submitted;
                 replacementReady = replacementRequested;
                 lastStatus = replacementRequested
-                        ? "replacement pass succeeded; eligible base models use Aether, unsupported states stay vanilla"
+                        ? "diagnostic mirror pass succeeded; vanilla remains authoritative for compatibility"
                         : "submitted " + submitted + " player base-model ranges; vanilla still active";
             } else {
                 replacementReady = false;
